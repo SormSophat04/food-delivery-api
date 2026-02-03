@@ -1,12 +1,21 @@
 import 'package:dart_frog/dart_frog.dart';
-import 'package:food_delivery_supabase/src/supabase_service.dart';
+import '../../lib/src/services/user_service.dart';
 
 Future<Response> onRequest(RequestContext context, String id) async {
-  final user = await SupabaseService.client
-      .from('users')
-      .select()
-      .eq('id', id)
-      .single();
+  if (context.request.method == HttpMethod.get) {
+    try {
+      final userService = context.read<UserService>();
+      final user = await userService.getUserProfile(id);
 
-  return Response.json(body: user);
+      if (user == null) {
+        return Response(statusCode: 404, body: 'User not found');
+      }
+
+      return Response.json(body: user);
+    } catch (e) {
+      return Response(statusCode: 500, body: 'Internal Server Error');
+    }
+  }
+
+  return Response(statusCode: 405);
 }

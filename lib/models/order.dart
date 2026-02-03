@@ -22,4 +22,12 @@ class OrderModel {
       status: json['status'] as String,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'user_id': userId,
+        'restaurant_id': restaurantId,
+        'total_price': totalPrice,
+        'status': status,
+      };
 }

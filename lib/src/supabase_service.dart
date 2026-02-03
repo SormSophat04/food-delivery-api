@@ -1,7 +1,10 @@
+import 'package:dotenv/dotenv.dart';
 import 'package:supabase/supabase.dart';
 
 class SupabaseService {
+  static final env = DotEnv(includePlatformEnvironment: true)..load();
   static final SupabaseClient client = SupabaseClient(
-      'https://eiubsohqeufvwywumvkk.supabase.co',
-      'sb_publishable_-9kgd610oo84i__fy6erUA_WfNTaLqf',);
+    env['SUPABASE_URL'] ?? '',
+    env['SUPABASE_SERVICE_ROLE_KEY'] ?? '',
+  );
 }

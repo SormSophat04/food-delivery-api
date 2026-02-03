@@ -1,19 +1,36 @@
 import 'package:dart_frog/dart_frog.dart';
-import 'package:food_delivery_supabase/src/supabase_service.dart';
+import '../../lib/models/order.dart';
+import '../../lib/src/services/order_service.dart';
 
 Future<Response> onRequest(RequestContext context) async {
-  if (context.request.method == HttpMethod.post) {
-    final body = await context.request.json();
+  final service = context.read<OrderService>();
 
-    final order = await SupabaseService.client
-        .from('orders')
-        .insert(body as Map<String, dynamic>)
-        .select()
-        .single();
+  if (context.request.method == HttpMethod.get) {
+    try {
+      final queryParams = context.request.uri.queryParameters;
+      if (queryParams.containsKey('user_id')) {
+        final userId = queryParams['user_id']!;
+        final orders = await service.getOrdersByUser(userId);
+        return Response.json(body: orders);
+      }
 
-    return Response.json(body: order);
+      final orders = await service.getAllOrders();
+      return Response.json(body: orders);
+    } catch (e) {
+      return Response.json(statusCode: 500, body: {'error': e.toString()});
+    }
   }
 
-  final orders = await SupabaseService.client.from('orders').select();
-  return Response.json(body: orders);
+  if (context.request.method == HttpMethod.post) {
+    try {
+      final body = await context.request.json() as Map<String, dynamic>;
+      final order = OrderModel.fromJson(body);
+      await service.createOrder(order);
+      return Response.json(body: {'message': 'Order created'});
+    } catch (e) {
+      return Response.json(statusCode: 400, body: {'error': e.toString()});
+    }
+  }
+
+  return Response(statusCode: 405);
 }

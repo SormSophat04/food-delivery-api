@@ -21,8 +21,17 @@ class RestaurantModel {
       name: json['name'] as String,
       description: json['description'] as String?,
       image: json['image'] as String?,
-      rating: (json['rating'] ?? 0) as double,
+      rating: ((json['rating'] ?? 0) as num).toDouble(),
       isOpen: json['is_open'] as bool,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'description': description,
+        'image': image,
+        'rating': rating,
+        'is_open': isOpen,
+      };
 }

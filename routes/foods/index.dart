@@ -1,25 +1,38 @@
 import 'package:dart_frog/dart_frog.dart';
-import 'package:food_delivery_supabase/src/supabase_service.dart';
+import '../../lib/models/food.dart';
+import '../../lib/src/services/food_service.dart';
 
 Future<Response> onRequest(RequestContext context) async {
-  final queryParams = context.request.uri.queryParameters;
-  final restaurantId = queryParams['restaurant_id'];
-  final categoryId = queryParams['category_id'];
+  final service = context.read<FoodService>();
 
-  var query = SupabaseService.client
-      .from('foods')
-      .select()
-      .eq('is_available', true);
+  if (context.request.method == HttpMethod.get) {
+    try {
+      final queryParams = context.request.uri.queryParameters;
+      if (queryParams.containsKey('restaurant_id')) {
+        final restaurantId = int.tryParse(queryParams['restaurant_id']!);
+        if (restaurantId != null) {
+          final foods = await service.getFoodsByRestaurant(restaurantId);
+          return Response.json(body: foods);
+        }
+      }
 
-  if (restaurantId != null) {
-    query = query.eq('restaurant_id', restaurantId);
+      final foods = await service.getAllFoods();
+      return Response.json(body: foods);
+    } catch (e) {
+      return Response.json(statusCode: 500, body: {'error': e.toString()});
+    }
   }
 
-  if (categoryId != null) {
-    query = query.eq('category_id', categoryId);
+  if (context.request.method == HttpMethod.post) {
+    try {
+      final body = await context.request.json() as Map<String, dynamic>;
+      final food = FoodModel.fromJson(body);
+      await service.createFood(food);
+      return Response.json(body: {'message': 'Food created'});
+    } catch (e) {
+      return Response.json(statusCode: 400, body: {'error': e.toString()});
+    }
   }
 
-  final foods = await query;
-
-  return Response.json(body: foods);
+  return Response(statusCode: 405);
 }

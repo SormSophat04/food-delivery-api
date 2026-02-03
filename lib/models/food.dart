@@ -31,4 +31,15 @@ class FoodModel {
       isAvailable: json['is_available'] as bool,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'restaurant_id': restaurantId,
+        'category_id': categoryId,
+        'name': name,
+        'description': description,
+        'price': price,
+        'image': image,
+        'is_available': isAvailable,
+      };
 }

@@ -19,4 +19,11 @@ class DeliveryModel {
       status: json['status'] as String,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'order_id': orderId,
+        'driver_id': driverId,
+        'status': status,
+      };
 }
